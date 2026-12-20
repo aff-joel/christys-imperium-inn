@@ -91,6 +91,7 @@ export function CheckoutClient({
     "PAYSTACK"
   );
   const [submitting, setSubmitting] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const selectedRoom = rooms.find((r) => r.id === roomId) || rooms[0];
   const nights = Math.max(
@@ -261,12 +262,65 @@ export function CheckoutClient({
         </div>
       )}
 
+      {/* Mobile Collapsible Order Summary */}
+      <div className="rounded-2xl border border-ivory-300 bg-white p-4 shadow-xs lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen((v) => !v)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bronze-600">
+              {selectedRoom.title} • {nights} {nights === 1 ? "night" : "nights"}
+            </p>
+            <p className="font-serif text-lg font-semibold text-charcoal-900">
+              Total Due: {formatMoney(pricing.totalAmount, currencySymbol)}
+            </p>
+          </div>
+          <span className="rounded-full border border-ivory-300 px-3 py-1 text-xs font-medium text-charcoal-700">
+            {mobileSummaryOpen ? "Hide" : "Breakdown"}
+          </span>
+        </button>
+
+        {mobileSummaryOpen && (
+          <div className="mt-4 space-y-2 border-t border-ivory-200 pt-3 text-xs text-charcoal-700">
+            <div className="flex justify-between">
+              <span>
+                Room ({nights}n)
+              </span>
+              <span>{formatMoney(pricing.roomSubtotal, currencySymbol)}</span>
+            </div>
+            {pricing.addOnLineItems.map((item) => (
+              <div key={item.addOnId} className="flex justify-between">
+                <span>{item.name}</span>
+                <span>{formatMoney(item.totalPrice, currencySymbol)}</span>
+              </div>
+            ))}
+            {pricing.discountAmount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Discount ({appliedPromo?.code})</span>
+                <span>-{formatMoney(pricing.discountAmount, currencySymbol)}</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span>Taxes & Service Fee</span>
+              <span>
+                {formatMoney(
+                  pricing.taxAmount + pricing.serviceFee,
+                  currencySymbol
+                )}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Multi-step Indicator */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { num: 1, label: "1. Guest & Stay Details" },
-          { num: 2, label: "2. Bespoke Add-ons & Offers" },
-          { num: 3, label: "3. Payment & Confirmation" },
+          { num: 1, label: "1. Guest Details" },
+          { num: 2, label: "2. Add-ons & Offers" },
+          { num: 3, label: "3. Payment" },
         ].map((item) => {
           const active = step === item.num;
           const completed = step > item.num;
@@ -279,7 +333,7 @@ export function CheckoutClient({
                   setStep(item.num as 1 | 2 | 3);
                 }
               }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition ${
                 active
                   ? "bg-charcoal-900 text-ivory-50"
                   : completed

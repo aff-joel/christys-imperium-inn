@@ -135,28 +135,59 @@ export function AdminShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-ivory-300 bg-ivory-50/95 px-4 py-4 backdrop-blur-md sm:px-8">
+        <header className="no-print sticky top-0 z-30 flex flex-col gap-3 border-b border-ivory-300 bg-ivory-50/95 px-4 py-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-lg border border-ivory-300 p-2 lg:hidden"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ivory-300 lg:hidden"
               aria-label="Toggle admin menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <div>
-              <h1 className="font-serif text-xl font-semibold sm:text-2xl">
+            <div className="min-w-0">
+              <h1 className="truncate font-serif text-lg font-semibold sm:text-2xl">
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-xs text-charcoal-600">{subtitle}</p>
+                <p className="truncate text-xs text-charcoal-600">{subtitle}</p>
               )}
             </div>
           </div>
-          {action && <div>{action}</div>}
+          {action && <div className="flex flex-wrap gap-2">{action}</div>}
         </header>
 
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main className="flex-1 p-4 pb-24 sm:p-8 lg:pb-8">{children}</main>
+
+        {/* Mobile Admin Quick-Switch Tab Bar */}
+        <nav
+          aria-label="Admin mobile navigation"
+          className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ivory-300 bg-charcoal-900 px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-ivory-200 lg:hidden"
+        >
+          <div className="grid grid-cols-5 gap-1">
+            {NAV_ITEMS.slice(0, 5).map((item) => {
+              const Icon = item.icon;
+              const active = item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-medium transition ${
+                    active
+                      ? "bg-bronze-500 text-white"
+                      : "text-ivory-300 hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="mt-0.5 truncate max-w-full px-1">
+                    {item.label.split(" ")[0]}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </div>
   );

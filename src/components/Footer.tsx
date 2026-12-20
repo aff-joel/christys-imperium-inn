@@ -53,7 +53,7 @@ export function Footer({
 
   return (
     <footer className="no-print border-t border-ivory-300 bg-charcoal-900 text-ivory-200">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 md:pb-16 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-serif text-2xl font-semibold text-ivory-50">

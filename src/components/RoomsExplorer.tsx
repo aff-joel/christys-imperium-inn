@@ -105,10 +105,10 @@ export function RoomsExplorer({
   return (
     <div className="space-y-8">
       {/* Live Availability & Vibe Filter Bar */}
-      <div className="rounded-2xl border border-ivory-300 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+      <div className="rounded-2xl border border-ivory-300 bg-white p-4 shadow-sm sm:p-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="min-w-0">
+            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
               <CalendarDays className="h-3.5 w-3.5 text-bronze-500" />
               Check-In
             </label>
@@ -129,8 +129,8 @@ export function RoomsExplorer({
             />
           </div>
 
-          <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+          <div className="min-w-0">
+            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
               <CalendarDays className="h-3.5 w-3.5 text-bronze-500" />
               Check-Out
             </label>
@@ -143,8 +143,8 @@ export function RoomsExplorer({
             />
           </div>
 
-          <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+          <div className="col-span-2 sm:col-span-1">
+            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
               <Users className="h-3.5 w-3.5 text-bronze-500" />
               Guests
             </label>
@@ -161,7 +161,7 @@ export function RoomsExplorer({
             </select>
           </div>
 
-          <div className="flex flex-col justify-end">
+          <div className="col-span-2 flex flex-col justify-end sm:col-span-1">
             <div className="rounded-lg border border-ivory-200 bg-ivory-100/70 px-3.5 py-2.5 text-xs text-charcoal-700">
               Showing real-time availability for{" "}
               <span className="font-semibold text-charcoal-900">
@@ -172,8 +172,8 @@ export function RoomsExplorer({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ivory-200 pt-4">
-          <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-charcoal-500">
+        <div className="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto border-t border-ivory-200 pt-4 pb-1">
+          <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-xs font-medium text-charcoal-500">
             <Sparkles className="h-3.5 w-3.5 text-bronze-500" />
             Vibe:
           </span>
@@ -184,7 +184,7 @@ export function RoomsExplorer({
                 key={tag}
                 type="button"
                 onClick={() => setActiveTag(tag)}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
                   selected
                     ? "bg-charcoal-900 text-ivory-50"
                     : "border border-ivory-300 bg-ivory-50 text-charcoal-700 hover:border-bronze-400"

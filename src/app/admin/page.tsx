@@ -132,23 +132,25 @@ export default function AdminDashboardPage() {
       }
     >
       {/* KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {kpiCards.map((card) => {
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        {kpiCards.map((card, idx) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="rounded-2xl border border-ivory-300 bg-white p-5 shadow-xs"
+              className={`rounded-2xl border border-ivory-300 bg-white p-4 shadow-xs sm:p-5 ${
+                idx === 0 ? "col-span-2 lg:col-span-1" : ""
+              }`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium text-charcoal-500">
                   {card.label}
                 </p>
-                <span className={`rounded-lg p-2 ${card.accent}`}>
+                <span className={`shrink-0 rounded-lg p-2 ${card.accent}`}>
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-3 font-serif text-2xl font-semibold text-charcoal-900">
+              <p className="mt-2 font-serif text-2xl font-semibold text-charcoal-900 sm:mt-3">
                 {card.value}
               </p>
               {card.sub && (
@@ -182,15 +184,18 @@ export default function AdminDashboardPage() {
           )}
         </div>
 
-        <div className="mt-6 flex h-44 items-end gap-1.5 border-b border-ivory-200 pb-2">
+        <div className="mt-6 flex h-44 items-end gap-1 border-b border-ivory-200 pb-2 sm:gap-1.5">
           {data.chartData.map((day, idx) => {
             const heightPct = Math.max(4, Math.round((day.revenue / maxRev) * 100));
             return (
-              <div
+              <button
+                type="button"
                 key={day.date}
                 onMouseEnter={() => setHoveredIdx(idx)}
+                onClick={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                className="group relative flex h-full flex-1 flex-col justify-end"
+                aria-label={`${day.date}: ${sym}${day.revenue}`}
+                className="group relative flex h-full flex-1 flex-col justify-end focus:outline-none"
               >
                 <div
                   style={{ height: `${heightPct}%` }}
@@ -200,7 +205,7 @@ export default function AdminDashboardPage() {
                       : "bg-ivory-200"
                   }`}
                 />
-              </div>
+              </button>
             );
           })}
         </div>

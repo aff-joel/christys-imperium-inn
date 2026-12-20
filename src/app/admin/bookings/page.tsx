@@ -239,12 +239,12 @@ export default function AdminBookingsPage() {
     >
       {/* Filters */}
       <div className="no-print mb-6 flex flex-col gap-4 rounded-2xl border border-ivory-300 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
           {STATUSES.map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 statusFilter === st
                   ? "bg-charcoal-900 text-ivory-50"
                   : "bg-ivory-100 text-charcoal-700 hover:bg-ivory-200"
@@ -256,7 +256,7 @@ export default function AdminBookingsPage() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-charcoal-500" />
+          <Search className="absolute left-3 top-3.5 h-4 w-4 text-charcoal-500" />
           <input
             type="text"
             placeholder="Search ref, guest, email..."
@@ -267,7 +267,7 @@ export default function AdminBookingsPage() {
         </div>
       </div>
 
-      {/* Bookings Table */}
+      {/* Bookings List (Mobile Cards + Desktop Table) */}
       <div className="overflow-hidden rounded-2xl border border-ivory-300 bg-white shadow-xs">
         {loading ? (
           <div className="flex items-center justify-center py-16 text-charcoal-600">
@@ -279,46 +279,27 @@ export default function AdminBookingsPage() {
             No bookings match your current filter.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-ivory-200 bg-ivory-100/70 text-xs uppercase tracking-wider text-charcoal-600">
-                <tr>
-                  <th className="px-4 py-3.5">Ref</th>
-                  <th className="px-4 py-3.5">Guest</th>
-                  <th className="px-4 py-3.5">Suite</th>
-                  <th className="px-4 py-3.5">Dates</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Payment</th>
-                  <th className="px-4 py-3.5 text-right">Total</th>
-                  <th className="no-print px-4 py-3.5 text-right">Manage</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ivory-200">
-                {bookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-ivory-50/70">
-                    <td className="px-4 py-3.5 font-mono text-xs font-semibold text-bronze-700">
-                      {b.referenceCode}
-                      <span className="block text-[10px] font-sans font-normal text-charcoal-500">
-                        {b.source}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-charcoal-900">{b.guestName}</p>
-                      <p className="text-xs text-charcoal-500">{b.guestEmail}</p>
-                    </td>
-                    <td className="px-4 py-3.5 text-charcoal-700">{b.room.title}</td>
-                    <td className="px-4 py-3.5 text-xs text-charcoal-700">
-                      {formatDateDisplay(b.checkIn)}
-                      <br />→ {formatDateDisplay(b.checkOut)} ({b.nights}n)
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className="rounded-full bg-ivory-200 px-2.5 py-1 text-[11px] font-semibold text-charcoal-800">
-                        {b.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-xs">
+          <>
+            {/* Mobile Card View */}
+            <div className="divide-y divide-ivory-200 md:hidden">
+              {bookings.map((b) => (
+                <div key={b.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-xs font-semibold text-bronze-700">
+                        {b.referenceCode} • {b.source}
+                      </p>
+                      <p className="font-semibold text-charcoal-900">
+                        {b.guestName}
+                      </p>
+                      <p className="text-xs text-charcoal-500">{b.room.title}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-charcoal-900">
+                        {formatMoney(b.totalAmount, currencySymbol)}
+                      </p>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-semibold ${
+                        className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           b.paymentStatus === "PAID"
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-amber-100 text-amber-800"
@@ -326,24 +307,95 @@ export default function AdminBookingsPage() {
                       >
                         {b.paymentStatus}
                       </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-semibold">
-                      {formatMoney(b.totalAmount, currencySymbol)}
-                    </td>
-                    <td className="no-print px-4 py-3.5 text-right">
-                      <button
-                        onClick={() => openDetail(b)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-ivory-300 px-2.5 py-1.5 text-xs font-medium hover:border-bronze-500 hover:text-bronze-700"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        Details
-                      </button>
-                    </td>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-charcoal-600">
+                    <span>
+                      {formatDateDisplay(b.checkIn)} →{" "}
+                      {formatDateDisplay(b.checkOut)} ({b.nights}n)
+                    </span>
+                    <span className="rounded-full bg-ivory-200 px-2.5 py-0.5 text-[10px] font-semibold text-charcoal-800">
+                      {b.status}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => openDetail(b)}
+                    className="luxury-btn-outline w-full py-2 text-xs"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Manage Reservation
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-ivory-200 bg-ivory-100/70 text-xs uppercase tracking-wider text-charcoal-600">
+                  <tr>
+                    <th className="px-4 py-3.5">Ref</th>
+                    <th className="px-4 py-3.5">Guest</th>
+                    <th className="px-4 py-3.5">Suite</th>
+                    <th className="px-4 py-3.5">Dates</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Payment</th>
+                    <th className="px-4 py-3.5 text-right">Total</th>
+                    <th className="no-print px-4 py-3.5 text-right">Manage</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-ivory-200">
+                  {bookings.map((b) => (
+                    <tr key={b.id} className="hover:bg-ivory-50/70">
+                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-bronze-700">
+                        {b.referenceCode}
+                        <span className="block text-[10px] font-sans font-normal text-charcoal-500">
+                          {b.source}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="font-medium text-charcoal-900">{b.guestName}</p>
+                        <p className="text-xs text-charcoal-500">{b.guestEmail}</p>
+                      </td>
+                      <td className="px-4 py-3.5 text-charcoal-700">{b.room.title}</td>
+                      <td className="px-4 py-3.5 text-xs text-charcoal-700">
+                        {formatDateDisplay(b.checkIn)}
+                        <br />→ {formatDateDisplay(b.checkOut)} ({b.nights}n)
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="rounded-full bg-ivory-200 px-2.5 py-1 text-[11px] font-semibold text-charcoal-800">
+                          {b.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs">
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-semibold ${
+                            b.paymentStatus === "PAID"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {b.paymentStatus}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right font-semibold">
+                        {formatMoney(b.totalAmount, currencySymbol)}
+                      </td>
+                      <td className="no-print px-4 py-3.5 text-right">
+                        <button
+                          onClick={() => openDetail(b)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-ivory-300 px-2.5 py-1.5 text-xs font-medium hover:border-bronze-500 hover:text-bronze-700"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

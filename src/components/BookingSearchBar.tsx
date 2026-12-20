@@ -43,12 +43,12 @@ export function BookingSearchBar({
     <form
       onSubmit={handleSearch}
       className={`rounded-2xl border border-ivory-300/90 bg-ivory-50/95 shadow-xl backdrop-blur-md ${
-        compact ? "p-3 sm:p-4" : "p-4 sm:p-5"
+        compact ? "p-3.5 sm:p-4" : "p-4 sm:p-5"
       }`}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:items-end">
+        <div className="min-w-0">
+          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
             <CalendarDays className="h-3.5 w-3.5 text-bronze-500" />
             Check-In
           </label>
@@ -70,8 +70,8 @@ export function BookingSearchBar({
           />
         </div>
 
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+        <div className="min-w-0">
+          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
             <CalendarDays className="h-3.5 w-3.5 text-bronze-500" />
             Check-Out
           </label>
@@ -85,8 +85,8 @@ export function BookingSearchBar({
           />
         </div>
 
-        <div>
-          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal-700">
+        <div className="col-span-2 sm:col-span-1">
+          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-700">
             <Users className="h-3.5 w-3.5 text-bronze-500" />
             Guests
           </label>
@@ -105,7 +105,7 @@ export function BookingSearchBar({
 
         <button
           type="submit"
-          className="luxury-btn-primary h-[42px] w-full text-xs uppercase tracking-[0.16em]"
+          className="luxury-btn-primary col-span-2 w-full text-xs uppercase tracking-[0.16em] sm:col-span-1"
         >
           <Search className="h-4 w-4" />
           Search Rooms

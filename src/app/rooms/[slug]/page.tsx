@@ -184,7 +184,7 @@ export default async function RoomDetailPage({
             )}
           </div>
 
-          <div className="lg:col-span-5">
+          <div id="booking-widget" className="lg:col-span-5">
             <RoomDetailBookingWidget
               room={room}
               taxRatePercent={settings.taxRatePercent}
@@ -197,6 +197,28 @@ export default async function RoomDetailPage({
           </div>
         </div>
       </main>
+
+      {/* Mobile Floating Reserve Bar */}
+      <div className="no-print fixed inset-x-0 bottom-[58px] z-30 border-t border-ivory-300 bg-ivory-50/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="font-serif text-lg font-semibold text-charcoal-900">
+              {formatMoney(room.nightlyRate, settings.currencySymbol)}
+              <span className="font-sans text-xs font-normal text-charcoal-500">
+                {" "}
+                / night
+              </span>
+            </p>
+            <p className="text-[11px] text-bronze-700">Best direct rate</p>
+          </div>
+          <a
+            href="#booking-widget"
+            className="luxury-btn-bronze px-5 py-2.5 text-xs uppercase tracking-[0.14em]"
+          >
+            Select Dates
+          </a>
+        </div>
+      </div>
 
       <Footer
         hotelName={settings.hotelName}
