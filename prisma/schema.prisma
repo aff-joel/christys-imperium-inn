@@ -1,0 +1,209 @@
+// Prisma Schema for Christy's Imperium Inn (Anomabo, Ghana)
+// Supports PostgreSQL (Supabase / Vercel Postgres) in production
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PAYSTACK
+  PAY_AT_HOTEL
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         UserRole @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Room {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  subtitle        String?
+  description     String
+  category        String
+  tags            String[]
+  nightlyRate     Int
+  squareFeet      Int
+  bedType         String
+  maxOccupancy    Int
+  amenities       String[]
+  houseRules      String[]
+  images          String[]
+  featured        Boolean       @default(false)
+  isActive        Boolean       @default(true)
+  isMaintenance   Boolean       @default(false)
+  bookings        Booking[]
+  blockedDates    BlockedDate[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([isActive, isMaintenance])
+}
+
+model BlockedDate {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  startDate DateTime
+  endDate   DateTime
+  reason    String   @default("Maintenance")
+  createdAt DateTime @default(now())
+
+  @@index([roomId, startDate, endDate])
+}
+
+model AddOn {
+  id          String         @id @default(cuid())
+  name        String
+  description String
+  price       Int
+  perNight    Boolean        @default(false)
+  isActive    Boolean        @default(true)
+  bookings    BookingAddOn[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model PromoCode {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  description   String?
+  discountType  DiscountType
+  discountValue Int
+  expiresAt     DateTime?
+  maxUses       Int?
+  usedCount     Int          @default(0)
+  isActive      Boolean      @default(true)
+  bookings      Booking[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Booking {
+  id                    String         @id @default(cuid())
+  referenceCode         String         @unique
+  roomId                String
+  room                  Room           @relation(fields: [roomId], references: [id])
+  guestName             String
+  guestEmail            String
+  guestPhone            String
+  guestsCount           Int
+  checkIn               DateTime
+  checkOut              DateTime
+  nights                Int
+  nightlyRateSnapshot   Int
+  roomSubtotal          Int
+  addOnsTotal           Int            @default(0)
+  discountAmount        Int            @default(0)
+  taxAmount             Int            @default(0)
+  serviceFee            Int            @default(0)
+  totalAmount           Int
+  specialRequests       String?
+  staffNotes            String?
+  status                BookingStatus  @default(PENDING)
+  paymentMethod         PaymentMethod  @default(PAY_AT_HOTEL)
+  paymentStatus         PaymentStatus  @default(UNPAID)
+  paystackReference     String?        @unique
+  paystackAccessCode    String?
+  paystackTransactionId String?
+  source                String         @default("ONLINE")
+  promoCodeId           String?
+  promoCode             PromoCode?     @relation(fields: [promoCodeId], references: [id])
+  addOns                BookingAddOn[]
+  emailReceiptSentAt    DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([roomId, checkIn, checkOut, status])
+  @@index([referenceCode, guestEmail])
+}
+
+model BookingAddOn {
+  id         String  @id @default(cuid())
+  bookingId  String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  addOnId    String
+  addOn      AddOn   @relation(fields: [addOnId], references: [id])
+  name       String
+  unitPrice  Int
+  quantity   Int     @default(1)
+  totalPrice Int
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    MessageStatus @default(UNREAD)
+  staffNote String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model HotelSettings {
+  id              String   @id @default("default")
+  hotelName       String   @default("Christy's Imperium Inn")
+  location        String   @default("Anomabo, Central Region, Ghana")
+  tagline         String   @default("Coastal Serenity, Timeless Heritage")
+  taxRatePercent  Float    @default(12.5)
+  serviceFeeFlat  Int      @default(2500)
+  checkInTime     String   @default("15:00")
+  checkOutTime    String   @default("11:00")
+  contactEmail    String   @default("concierge@christysimperium.com")
+  contactPhone    String   @default("+233 30 294 8810")
+  currencySymbol  String   @default("$")
+  currencyCode    String   @default("ghs")
+  updatedAt       DateTime @updatedAt
+}
