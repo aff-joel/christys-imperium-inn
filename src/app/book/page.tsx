@@ -27,18 +27,29 @@ export default async function BookPage({
 }) {
   const params = await searchParams;
 
-  const [rooms, addOns, settings] = await Promise.all([
-    prisma.room.findMany({
-      where: { isActive: true, isMaintenance: false },
-      orderBy: { nightlyRate: "asc" },
-    }),
-    prisma.addOn.findMany({
-      where: { isActive: true },
-      orderBy: { price: "asc" },
-    }),
-    getHotelSettings(),
-  ]);
+  let rooms: Awaited<ReturnType<typeof prisma.room.findMany>> = [];
+  let addOns: Awaited<ReturnType<typeof prisma.addOn.findMany>> = [];
+  let dbError = false;
 
+  try {
+    const [fetchedRooms, fetchedAddOns] = await Promise.all([
+      prisma.room.findMany({
+        where: { isActive: true, isMaintenance: false },
+        orderBy: { nightlyRate: "asc" },
+      }),
+      prisma.addOn.findMany({
+        where: { isActive: true },
+        orderBy: { price: "asc" },
+      }),
+    ]);
+    rooms = fetchedRooms;
+    addOns = fetchedAddOns;
+  } catch (err) {
+    console.error("BookPage DB error:", err);
+    dbError = true;
+  }
+
+  const settings = await getHotelSettings();
   const initialRoom =
     rooms.find((r) => r.slug === params.room) || rooms[0] || null;
 
@@ -56,19 +67,29 @@ export default async function BookPage({
           </h1>
         </div>
 
-        <CheckoutClient
-          rooms={rooms}
-          addOns={addOns}
-          initialRoomId={initialRoom?.id || ""}
-          initialCheckIn={params.checkIn || offsetISO(1)}
-          initialCheckOut={params.checkOut || offsetISO(4)}
-          initialGuests={Math.max(1, Number(params.guests || "2"))}
-          taxRatePercent={settings.taxRatePercent}
-          serviceFeeFlat={settings.serviceFeeFlat}
-          currencySymbol={settings.currencySymbol}
-          paystackConfigured={isPaystackConfigured()}
-          cancelled={params.cancelled === "1"}
-        />
+        {dbError ? (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950">
+            <p className="font-semibold">Unable to load booking engine.</p>
+            <p className="mt-1">
+              Check your database connection (<code className="font-mono">DATABASE_URL</code>)
+              and ensure tables are pushed and seeded.
+            </p>
+          </div>
+        ) : (
+          <CheckoutClient
+            rooms={rooms}
+            addOns={addOns}
+            initialRoomId={initialRoom?.id || ""}
+            initialCheckIn={params.checkIn || offsetISO(1)}
+            initialCheckOut={params.checkOut || offsetISO(4)}
+            initialGuests={Math.max(1, Number(params.guests || "2"))}
+            taxRatePercent={settings.taxRatePercent}
+            serviceFeeFlat={settings.serviceFeeFlat}
+            currencySymbol={settings.currencySymbol}
+            paystackConfigured={isPaystackConfigured()}
+            cancelled={params.cancelled === "1"}
+          />
+        )}
       </main>
 
       <Footer

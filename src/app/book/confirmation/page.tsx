@@ -32,10 +32,15 @@ export default async function BookingConfirmationPage({
     notFound();
   }
 
-  let booking = await prisma.booking.findUnique({
-    where: { referenceCode: params.ref },
-    include: { room: true, addOns: true, promoCode: true },
-  });
+  let booking = null;
+  try {
+    booking = await prisma.booking.findUnique({
+      where: { referenceCode: params.ref },
+      include: { room: true, addOns: true, promoCode: true },
+    });
+  } catch (err) {
+    console.error("BookingConfirmationPage DB error:", err);
+  }
 
   if (!booking) {
     notFound();

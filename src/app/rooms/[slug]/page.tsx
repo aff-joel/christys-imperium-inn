@@ -34,10 +34,13 @@ export default async function RoomDetailPage({
   const { slug } = await params;
   const query = await searchParams;
 
-  const [room, settings] = await Promise.all([
-    prisma.room.findUnique({ where: { slug } }),
-    getHotelSettings(),
-  ]);
+  let room = null;
+  try {
+    room = await prisma.room.findUnique({ where: { slug } });
+  } catch (err) {
+    console.error("RoomDetailPage DB error:", err);
+  }
+  const settings = await getHotelSettings();
 
   if (!room || !room.isActive) {
     notFound();

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getHotelSettings } from "@/lib/settings";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { RoomsExplorer } from "@/components/RoomsExplorer";
+import { RoomsExplorer, type RoomItem } from "@/components/RoomsExplorer";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +23,20 @@ export default async function RoomsPage({
   const checkOut = params.checkOut || offsetISO(4);
   const guests = Math.max(1, Number(params.guests || "2"));
 
-  const [rooms, settings] = await Promise.all([
-    prisma.room.findMany({
+  let rooms: RoomItem[] = [];
+  let dbError = false;
+
+  try {
+    rooms = await prisma.room.findMany({
       where: { isActive: true, isMaintenance: false },
       orderBy: [{ featured: "desc" }, { nightlyRate: "asc" }],
-    }),
-    getHotelSettings(),
-  ]);
+    });
+  } catch (err) {
+    console.error("RoomsPage DB error:", err);
+    dbError = true;
+  }
+
+  const settings = await getHotelSettings();
 
   return (
     <div className="min-h-screen bg-ivory-50 text-charcoal-900">
@@ -49,13 +56,25 @@ export default async function RoomsPage({
           </p>
         </div>
 
-        <RoomsExplorer
-          initialRooms={rooms}
-          initialCheckIn={checkIn}
-          initialCheckOut={checkOut}
-          initialGuests={guests}
-          currencySymbol={settings.currencySymbol}
-        />
+        {dbError ? (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950">
+            <p className="font-semibold">Database connection is initializing.</p>
+            <p className="mt-1">
+              Ensure <code className="font-mono">DATABASE_URL</code> and{" "}
+              <code className="font-mono">DIRECT_URL</code> are set in your
+              environment and run{" "}
+              <code className="font-mono">npx prisma db push && npm run db:seed</code>.
+            </p>
+          </div>
+        ) : (
+          <RoomsExplorer
+            initialRooms={rooms}
+            initialCheckIn={checkIn}
+            initialCheckOut={checkOut}
+            initialGuests={guests}
+            currencySymbol={settings.currencySymbol}
+          />
+        )}
       </main>
 
       <Footer
